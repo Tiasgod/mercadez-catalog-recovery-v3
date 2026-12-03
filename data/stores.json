@@ -1,0 +1,77 @@
+[
+  {
+    "code": "22",
+    "name": "Poa",
+    "verified": false
+  },
+  {
+    "code": "45",
+    "name": "Poa Kemel",
+    "verified": false
+  },
+  {
+    "code": "27",
+    "name": "Suzano",
+    "verified": false
+  },
+  {
+    "code": "23",
+    "name": "Suzano Dona Benta",
+    "verified": false
+  },
+  {
+    "code": "30",
+    "name": "Itaqua",
+    "verified": false
+  },
+  {
+    "code": "39",
+    "name": "Itaqua Vila Zeferina",
+    "verified": false
+  },
+  {
+    "code": "52",
+    "name": "Mogi Alto Ipiranga",
+    "verified": false
+  },
+  {
+    "code": "41",
+    "name": "Guarulhos Merc Bonsucesso",
+    "verified": false
+  },
+  {
+    "code": "42",
+    "name": "Guarulhos Cumbica",
+    "verified": false
+  },
+  {
+    "code": "49",
+    "name": "Guarulhos Shopping Pimentas",
+    "verified": false
+  },
+  {
+    "code": "51",
+    "name": "Guarulhos Continental",
+    "verified": false
+  },
+  {
+    "code": "55",
+    "name": "Guarulhos Bonsucesso",
+    "verified": false
+  },
+  {
+    "code": "56",
+    "name": "Guarulhos Elenco",
+    "verified": false
+  },
+  {
+    "code": "57",
+    "name": "Guarulhos Anel Viario",
+    "verified": false
+  },
+  {
+    "code": "61",
+    "name": "Guarulhos Alvorada",
+    "verified": false
+  }
+]

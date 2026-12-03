@@ -1,0 +1,626 @@
+[
+  {
+    "path": "acougue/ave/ave-congelada",
+    "candidate": "ave-congelada",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/ave/ave-refrigerada",
+    "candidate": "ave-refrigerada",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/ave/iqf",
+    "candidate": "iqf",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/bovino/bovino-congelado",
+    "candidate": "bovino-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/bovino/bovino-manipulado",
+    "candidate": "bovino-manipulado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/bovino/bovino-vacuo",
+    "candidate": "bovino-vacuo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/caprino/caprino-e-cordeiro",
+    "candidate": "caprino-e-cordeiro",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/defumado-e-charqueado/carne-seca",
+    "candidate": "carne-seca",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/defumado-e-charqueado/suino-defumado",
+    "candidate": "suino-defumado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/suino/suino-congelado",
+    "candidate": "suino-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "acougue/suino/suino-refrigerado",
+    "candidate": "suino-refrigerado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/alimento-infantil",
+    "candidate": "alimento-infantil",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/aveia",
+    "candidate": "aveia",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/bebida-pronta-lactea",
+    "candidate": "bebida-pronta-lactea",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/cereal-matinal",
+    "candidate": "cereal-matinal",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/saborizadores-de-leite",
+    "candidate": "saborizadores-de-leite",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "basicos-e-matinais/matinais/suplemento-alimentar",
+    "candidate": "suplemento-alimentar",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/artigo-festa/acessorio-festa",
+    "candidate": "acessorio-festa",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/artigo-festa/brinquedo-festa",
+    "candidate": "brinquedo-festa",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/artigo-festa/descartavel-festa",
+    "candidate": "descartavel-festa",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/automotivo/limpeza-auto",
+    "candidate": "limpeza-auto",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/automotivo/manutencao-auto",
+    "candidate": "manutencao-auto",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/banheiro/artigo-banheiro",
+    "candidate": "artigo-banheiro",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/banheiro/manicure",
+    "candidate": "manicure",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/banheiro/toucador-banho",
+    "candidate": "toucador-banho",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/banheiro/toucador-cabelo",
+    "candidate": "toucador-cabelo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/casa/artigo-lavanderia",
+    "candidate": "artigo-lavanderia",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/casa/manutencao-reparo",
+    "candidate": "manutencao-reparo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/casa/saco-para-lixo",
+    "candidate": "saco-para-lixo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/cuidado-calcado/escova-calcado",
+    "candidate": "escova-calcado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/cuidado-calcado/pomada-calcado",
+    "candidate": "pomada-calcado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/eletroportateis/air-fryer",
+    "candidate": "air-fryer",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/eletroportateis/ventilador",
+    "candidate": "ventilador",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/lazer/churrasco",
+    "candidate": "churrasco",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/lazer/praia-camnping",
+    "candidate": "praia-camnping",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/papelaria/escolar",
+    "candidate": "escolar",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bazar/tecnologia/telefonia",
+    "candidate": "telefonia",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/agua-de-coco",
+    "candidate": "agua-de-coco",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/agua-mineral",
+    "candidate": "agua-mineral",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/bebida-energetica",
+    "candidate": "bebida-energetica",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/bebida-fruta",
+    "candidate": "bebida-fruta",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/bebida-hidratante",
+    "candidate": "bebida-hidratante",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/bebida-vegetal",
+    "candidate": "bebida-vegetal",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/cha-liquido",
+    "candidate": "cha-liquido",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/refresco-em-po",
+    "candidate": "refresco-em-po",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/refresco-liquido",
+    "candidate": "refresco-liquido",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/refrigerante",
+    "candidate": "refrigerante",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/suco-refrigerado",
+    "candidate": "suco-refrigerado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "bebidas/nao-alcoolicas/xarope",
+    "candidate": "xarope",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/armazem-frios/conserva-fracionada",
+    "candidate": "conserva-fracionada",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/armazem-frios/doce-conserva",
+    "candidate": "doce-conserva",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/armazem-frios/fruta-seca",
+    "candidate": "fruta-seca",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/ave-natalina",
+    "candidate": "ave-natalina",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/bombom-congelado",
+    "candidate": "bombom-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/bovino-frango-vegano",
+    "candidate": "bovino-frango-vegano",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/fruta-congelada",
+    "candidate": "fruta-congelada",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/gelo",
+    "candidate": "gelo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/sorvetes",
+    "candidate": "sorvetes",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/congelados/vegetal-congelado",
+    "candidate": "vegetal-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/creme-de-queijo",
+    "candidate": "creme-de-queijo",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/creme-vegetal",
+    "candidate": "creme-vegetal",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/gordura-vegetal",
+    "candidate": "gordura-vegetal",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/manteiga",
+    "candidate": "manteiga",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/margarina",
+    "candidate": "margarina",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/pasta-e-antepasto",
+    "candidate": "pasta-e-antepasto",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/pate-refrigerado",
+    "candidate": "pate-refrigerado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/passadores/requeijao",
+    "candidate": "requeijao",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/prato-pronto-congelado/empanados",
+    "candidate": "empanados",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/producao-refrigerada/pizza-propria",
+    "candidate": "pizza-propria",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/refrigerados/embutidos-e-defumados",
+    "candidate": "embutidos-e-defumados",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/refrigerados/fondue",
+    "candidate": "fondue",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/refrigerados/massa-refrigerada",
+    "candidate": "massa-refrigerada",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "frios-e-laticinios/refrigerados/pao-de-alho",
+    "candidate": "pao-de-alho",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/armazem/granel",
+    "candidate": "granel",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/fruta-processada/suco-fruta",
+    "candidate": "suco-fruta",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/fruta-sobremesa/salada-de-fruta",
+    "candidate": "salada-de-fruta",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/frutas/fruta-citrica",
+    "candidate": "fruta-citrica",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/frutas/fruta-especial",
+    "candidate": "fruta-especial",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/frutas/fruta-hidratantes",
+    "candidate": "fruta-hidratantes",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "hortifruti/frutas/fruta-tradicional",
+    "candidate": "fruta-tradicional",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "limpeza/especialista-cozinha/lava-louca",
+    "candidate": "lava-louca",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "limpeza/especialista-cozinha/limpador-de-cozinha",
+    "candidate": "limpador-de-cozinha",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "limpeza/especialista-cozinha/limpador-metais",
+    "candidate": "limpador-metais",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "limpeza/higienizador-horticola/desinfetante-horticola",
+    "candidate": "desinfetante-horticola",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "padaria/padaria-propria",
+    "candidate": "padaria-propria",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/frutos-mar/frutos-mar-congelado",
+    "candidate": "frutos-mar-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/frutos-mar/frutos-mar-fresco",
+    "candidate": "frutos-mar-fresco",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/oriental/sushi",
+    "candidate": "sushi",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/peixes/bacalhau",
+    "candidate": "bacalhau",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/peixes/peixe-congelado",
+    "candidate": "peixe-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/peixes/peixe-fresco",
+    "candidate": "peixe-fresco",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/peixes/peixe-salgado",
+    "candidate": "peixe-salgado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "peixaria/peixes/petisco-congelado",
+    "candidate": "petisco-congelado",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/alimento-cao/petisco-cao",
+    "candidate": "petisco-cao",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/alimento-cao/racao-cao",
+    "candidate": "racao-cao",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/alimento-gato/petisco-gato",
+    "candidate": "petisco-gato",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/alimento-gato/racao-gato",
+    "candidate": "racao-gato",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-cao/acessorio-cao",
+    "candidate": "acessorio-cao",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-cao/higiene-cao",
+    "candidate": "higiene-cao",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-cao/limpeza-pet",
+    "candidate": "limpeza-pet",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-gato/acessorio-gato",
+    "candidate": "acessorio-gato",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-gato/comedouro-gato",
+    "candidate": "comedouro-gato",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/cuidado-gato/higiene-gato",
+    "candidate": "higiene-gato",
+    "confirmed_id": null,
+    "verified": false
+  },
+  {
+    "path": "pet-shop/pet-passaro/alimento-passaro",
+    "candidate": "alimento-passaro",
+    "confirmed_id": null,
+    "verified": false
+  }
+]

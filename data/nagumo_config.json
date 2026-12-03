@@ -1,0 +1,97 @@
+{
+  "page_size": 40,
+  "max_offset": 999,
+  "interval_seconds": 3,
+  "stores": {
+    "22": {
+      "verified": false,
+      "lat": -23.5325875,
+      "lng": -46.335124,
+      "categories": {}
+    },
+    "45": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "27": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "23": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "30": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "39": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "52": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "41": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "42": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "49": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "51": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "55": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "56": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "57": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    },
+    "61": {
+      "verified": false,
+      "lat": null,
+      "lng": null,
+      "categories": {}
+    }
+  }
+}

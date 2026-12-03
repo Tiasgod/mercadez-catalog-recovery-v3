@@ -1,0 +1,92 @@
+name: Mercadez - Catalog Recovery V3
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Publicar dados validados no catálogo (false = auditoria)
+        type: boolean
+        default: false
+      search:
+        description: Testar busca dirigida no Nagumo (contrato q experimental)
+        type: boolean
+        default: true
+      allow_session:
+        description: Aceitar associação provisória por sessão, como V5.2
+        type: boolean
+        default: false
+      requests:
+        description: Páginas máximas por etapa no teste manual
+        type: number
+        default: 40
+      audit_limit:
+        description: Máximo de URLs na auditoria manual
+        type: number
+        default: 100
+  schedule:
+    - cron: '17 15 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: mercadez-catalog-recovery
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+      SEARCH: ${{ (github.event_name == 'workflow_dispatch' && inputs.search) || (github.event_name == 'schedule' && vars.DISCOVERY_SEARCH == 'true') }}
+      SESSION: ${{ (github.event_name == 'workflow_dispatch' && inputs.allow_session) || (github.event_name == 'schedule' && vars.DISCOVERY_ALLOW_SESSION == 'true') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Validar código
+        id: tests
+        run: |
+          python -m compileall -q .
+          python -m pytest -q
+      - name: Preparar navegador
+        id: browser
+        run: python -m playwright install --with-deps chromium
+      - name: Auditar preços e enriquecer catálogo
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.browser.outcome == 'success' }}
+        env:
+          REQUESTS: ${{ github.event_name == 'schedule' && 80 || inputs.requests }}
+        run: |
+          args=(--requests "$REQUESTS" --minutes 25)
+          if [ "$APPLY" = true ]; then args+=(--apply); fi
+          if [ "$SEARCH" = true ]; then args+=(--search); fi
+          if [ "$SESSION" = true ]; then args+=(--allow-session); fi
+          python quality.py "${args[@]}"
+      - name: Descoberta complementar nas 15 filiais
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.browser.outcome == 'success' }}
+        env:
+          REQUESTS: ${{ github.event_name == 'schedule' && 160 || inputs.requests }}
+        run: |
+          args=(--requests "$REQUESTS" --minutes 30)
+          if [ "$APPLY" = true ]; then args+=(--apply); fi
+          if [ "$SEARCH" = true ]; then args+=(--search); fi
+          if [ "$SESSION" = true ]; then args+=(--allow-session); fi
+          python discovery.py "${args[@]}"
+      - name: Validar URLs únicas e publicar imagens e GTIN
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        env:
+          AUDIT: ${{ github.event_name == 'schedule' && 1000 || inputs.audit_limit }}
+        run: |
+          args=(--audit-limit "$AUDIT" --minutes 50)
+          if [ "$APPLY" = true ]; then args+=(--apply); fi
+          python recovery.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-recovery-v3-reports
+          path: |
+            report.json
+            discovery-report.json
+            quality-report.json
+          if-no-files-found: warn
