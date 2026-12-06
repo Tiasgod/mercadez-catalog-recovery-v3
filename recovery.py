@@ -43,6 +43,8 @@ def check_image(client, url):
     except (OSError,ValueError,Image.DecompressionBombError): return 'invalid_content'
 
 DDL = [
+'''CREATE TABLE IF NOT EXISTS image_recovery_image_candidates (product_id integer NOT NULL, sku text NOT NULL, name text NOT NULL, store text NOT NULL, url text NOT NULL, observed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(product_id,sku,url))''',
+'''CREATE TABLE IF NOT EXISTS image_recovery_image_corrections (id bigserial PRIMARY KEY, product_id integer NOT NULL, old_url text, new_url text NOT NULL, corrected_at timestamptz NOT NULL DEFAULT now())''',
 '''CREATE TABLE IF NOT EXISTS image_recovery_audit (url text PRIMARY KEY, status text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now())''',
 '''CREATE TABLE IF NOT EXISTS image_recovery_barcodes (produto_id integer PRIMARY KEY REFERENCES produtos(id) ON DELETE CASCADE, gtin varchar(14) NOT NULL, source text NOT NULL, sku text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now())''',
 '''CREATE INDEX IF NOT EXISTS ix_image_recovery_gtin ON image_recovery_barcodes(gtin)''',
@@ -62,7 +64,7 @@ MAP = '''WITH staged AS (
  count(*) OVER(PARTITION BY loja_externa_id,lower(trim(nome_produto))) AS n
  FROM produtos p WHERE origem='EXTERNO' AND ativo IS TRUE
 )
-SELECT p.id,p.nome_produto,p.imagem_url,s.store,s.sku,s.ean,c.gtin,s.image_url AS staging_image,CASE WHEN lower(trim(c.name))=s.norm THEN c.image_url END AS catalog_image
+SELECT p.id,p.nome_produto,p.imagem_url,p.imagens_urls,s.store,s.sku,s.ean,c.gtin,s.image_url AS staging_image,CASE WHEN lower(trim(c.name))=s.norm THEN c.image_url END AS catalog_image
 FROM prod p JOIN staged s ON s.loja_id=p.loja_externa_id AND s.norm=p.norm AND s.n=1 AND p.n=1
 LEFT JOIN scraper_v5_aliases a ON a.source=s.source AND a.sku=s.sku
 LEFT JOIN scraper_v5_catalog c ON c.catalog_key=a.catalog_key
@@ -72,6 +74,10 @@ AND NOT EXISTS(SELECT 1 FROM scraper_v52_publication other WHERE other.product_i
 ORDER BY (p.imagem_url IS NULL OR trim(p.imagem_url)='') DESC,p.id'''
 
 AUDIT = '''SELECT u.url FROM (SELECT DISTINCT trim(imagem_url) AS url FROM produtos WHERE ativo IS TRUE AND imagem_url IS NOT NULL AND trim(imagem_url)<> '') u LEFT JOIN image_recovery_audit a ON a.url=u.url WHERE a.url IS NULL OR a.checked_at < now()-CASE WHEN a.status IN ('temporary','blocked','too_large') THEN interval '1 day' ELSE interval '30 days' END ORDER BY a.checked_at NULLS FIRST,u.url LIMIT :n'''
+
+def ordered_candidates(pool, old, states):
+    return sorted((u for u in set(pool) if u != old and safe_url(u) and states.get(u) not in ('missing','invalid_content','invalid_format')), key=lambda u:(states.get(u)!='valid',u))
+
 
 def choose_gtin(row):
     codes={x for v in (row['ean'],row['gtin']) if (x:=gtin(v))}
@@ -144,8 +150,16 @@ def run(args):
                         by_sku_images[(r['sku'],r['name'].strip().lower())].add(r['image_url'])
                     if not known:
                         mapped[r['product_id']]=dict(id=r['product_id'],nome_produto=r['nome_produto'],store=r['store'],sku=r['sku'],ean=r['gtin'],gtin=None,staging_image=r['image_url'],catalog_image=None)
+            # Store every image candidate from a matching supplier observation.
+            for r in c.execute(text('''SELECT x.*, p.nome_produto FROM image_recovery_image_candidates x
+                JOIN produtos p ON p.id=x.product_id JOIN lojas_externas l ON l.id=p.loja_externa_id
+                WHERE p.ativo AND l.codigo_externo::text=x.store AND lower(trim(p.nome_produto))=lower(trim(x.name))''')).mappings():
+                known=mapped.get(r['product_id'])
+                if known and known['sku']==r['sku'] and str(known['store'])==r['store'] and safe_url(r['url']):
+                    by_pid_images[r['product_id']].add(r['url'])
+                    by_sku_images[(r['sku'],r['nome_produto'].strip().lower())].add(r['url'])
             for r in mapped.values():
-                for u in (r['catalog_image'],r['staging_image'],r.get('imagem_url')):
+                for u in (r['catalog_image'],r['staging_image'],r.get('imagem_url'), *(r.get('imagens_urls') if isinstance(r.get('imagens_urls'),list) else [])):
                     if safe_url(u): by_sku_images[(r['sku'],r['nome_produto'].strip().lower())].add(u)
             codes,bad_sku,bad_code=consistent_codes(pairs)
             for sku in c.execute(text("SELECT sku FROM scraper_v4_prices WHERE source='nagumo' GROUP BY sku HAVING count(DISTINCT lower(trim(name)))>1")).scalars(): bad_sku.add(sku)
@@ -163,7 +177,7 @@ def run(args):
                 (nullif(trim(p.imagem_url),'') IS NULL OR p.imagem_url NOT LIKE 'https://ngostpubprd001.blob.core.windows.net/%'
                  OR a.status IN ('missing','invalid_content','invalid_format')) ORDER BY p.id''')).mappings()]
             stop=c.execute(text("SELECT EXISTS(SELECT 1 FROM image_recovery_network_control WHERE key='cdn' AND until_at>now())")).scalar_one()
-        stats['mapped_records']=len(mapped); stats['image_targets']=len(targets)
+        stats['mapped_records']=len(mapped); stats['image_targets']=len(targets); stats['images_updated']=0
         for pid,r in mapped.items():
             code=codes.get(r['sku'])
             if not code or r['sku'] in bad_sku or code in bad_code: continue
@@ -171,7 +185,7 @@ def run(args):
             if previous and previous!=(code,r['sku']):
                 bad_sku.add(r['sku']); bad_sku.add(previous[1]); bad_code.add(code); bad_code.add(previous[0]); continue
             if not previous: barcodes.append(dict(pid=pid,code=code,sku=r['sku']))
-        with httpx.Client(timeout=15,follow_redirects=False,headers={'User-Agent':'MercadezCatalogRecovery/3.0'}) as client:
+        with httpx.Client(timeout=15,follow_redirects=False,headers={'User-Agent':'MercadezCatalogRecovery/4.0'}) as client:
             def validate(url):
                 nonlocal stop,budget,last
                 if not safe_url(url): return 'invalid_format'
@@ -186,19 +200,34 @@ def run(args):
                         c.execute(text("INSERT INTO image_recovery_network_control(key,until_at) VALUES('cdn',now()+interval '1 day') ON CONFLICT(key) DO UPDATE SET until_at=excluded.until_at"))
                         stop=True
                 return result
-            # Reserve half the budget for progressing through the entire URL inventory.
-            # Missing images are attempted first using cached results and candidate alternatives.
-            candidate_budget=max(0,args.audit_limit//2)
-            for r in targets:
+            # Audit first so new broken URLs are eligible immediately.
+            audit_quota = args.audit_limit * 3 // 4
+            if args.audit_only: audit_quota=args.audit_limit
+            if args.repair_first: audit_quota=0
+            for url in urls:
+                if stop or budget<=0 or time.monotonic()>=deadline or args.audit_limit-budget>=audit_quota: break
+                if not safe_url(url):
+                    with eng.begin() as c:
+                        c.execute(text("INSERT INTO image_recovery_audit(url,status) VALUES(:u,'invalid_format') ON CONFLICT(url) DO UPDATE SET status=excluded.status,checked_at=now()"),{'u':url})
+                    states[url]='invalid_format'
+                else: validate(url)
+            with eng.connect() as c:
+                targets=[dict(r) for r in c.execute(text("""SELECT p.id,p.nome_produto,p.imagem_url,p.imagens_urls
+                    FROM produtos p LEFT JOIN image_recovery_audit a ON a.url=trim(p.imagem_url)
+                    WHERE p.ativo AND p.origem='EXTERNO' AND (nullif(trim(p.imagem_url),'') IS NULL
+                    OR a.status IN ('missing','invalid_content','invalid_format')) ORDER BY p.id""")).mappings()]
+            stats['image_targets']=len(targets)
+            candidate_budget=args.audit_limit
+            for r in ([] if args.audit_only else targets):
                 old=r['imagem_url']; identity=mapped.get(r['id']); alts=r['imagens_urls'] if isinstance(r['imagens_urls'],list) else []
-                pool=set(by_pid_images[r['id']]); pool.update(x for x in alts if isinstance(x,str))
+                pool=set(); pool.update(x for x in alts if isinstance(x,str))
+                if identity and identity['sku'] not in bad_sku: pool.update(by_pid_images[r['id']])
                 if identity and identity['sku'] not in bad_sku:
                     pool.update(by_sku_images[(identity['sku'],r['nome_produto'].strip().lower())])
-                for u in sorted(pool,key=lambda u:(states.get(u)!='valid',u)):
-                    if u==old or not safe_url(u): continue
+                for u in ordered_candidates(pool,old,states):
                     if u not in states and args.audit_limit-budget>=candidate_budget: continue
                     if validate(u)=='valid':
-                        candidates.append(dict(pid=r['id'],old=old,new=u)); break
+                        candidates.append(dict(pid=r['id'],old=old,new=u,name=r['nome_produto'])); break
             for url in urls:
                 if stop or budget<=0 or time.monotonic()>=deadline: break
                 # Invalid formats can be recorded without a network call.
@@ -223,8 +252,11 @@ def run(args):
                         conflicts=[dict(k=k,v=v) for k,values in [('sku',bad_sku),('gtin',bad_code)] for v in values]
                         if conflicts: c.execute(text('INSERT INTO image_recovery_identity_conflicts(kind,value) VALUES(:k,:v) ON CONFLICT DO NOTHING'),conflicts)
                         if candidates:
-                            res=c.execute(text('''UPDATE produtos SET imagem_url=:new, imagens_urls=CASE WHEN json_typeof(imagens_urls)='array' THEN (jsonb_build_array(CAST(:new AS text)) || (imagens_urls::jsonb - CAST(:new AS text)))::json ELSE json_build_array(CAST(:new AS text)) END WHERE id=:pid AND imagem_url IS NOT DISTINCT FROM :old AND ativo IS TRUE'''),candidates)
-                            stats['images_updated']=res.rowcount
+                            for candidate in candidates:
+                                res=c.execute(text('''UPDATE produtos SET imagem_url=:new, imagens_urls=CASE WHEN json_typeof(imagens_urls)='array' THEN (jsonb_build_array(CAST(:new AS text)) || (imagens_urls::jsonb - CAST(:new AS text) - coalesce(CAST(:old AS text),'')))::json ELSE json_build_array(CAST(:new AS text)) END WHERE id=:pid AND imagem_url IS NOT DISTINCT FROM :old AND ativo IS TRUE AND origem='EXTERNO' AND nome_produto=:name RETURNING id'''),candidate)
+                                if res.first():
+                                    c.execute(text('INSERT INTO image_recovery_image_corrections(product_id,old_url,new_url) VALUES(:pid,:old,:new)'),candidate)
+                                    stats['images_updated']+=1
                         if barcodes:
                             for i in range(0,len(barcodes),2000):
                                 c.execute(text('''INSERT INTO image_recovery_barcodes(produto_id,gtin,source,sku) VALUES(:pid,:code,'nagumo',:sku) ON CONFLICT(produto_id) DO NOTHING'''),barcodes[i:i+2000])
@@ -235,5 +267,5 @@ def run(args):
             print(json.dumps(stats,indent=2)); eng.dispose()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--apply',action='store_true'); p.add_argument('--audit-limit',type=int,default=1000); p.add_argument('--interval',type=float,default=1.0); p.add_argument('--minutes',type=int,default=50); p.add_argument('--barcode-limit',type=int,default=30000)
+    p=argparse.ArgumentParser(); p.add_argument('--apply',action='store_true'); p.add_argument('--audit-only',action='store_true'); p.add_argument('--repair-first',action='store_true'); p.add_argument('--audit-limit',type=int,default=1000); p.add_argument('--interval',type=float,default=1.0); p.add_argument('--minutes',type=int,default=50); p.add_argument('--barcode-limit',type=int,default=30000)
     a=p.parse_args(); a.interval=max(1.0,a.interval); a.audit_limit=max(0,min(a.audit_limit,5000)); a.minutes=max(1,min(a.minutes,90)); a.barcode_limit=max(0,min(a.barcode_limit,100000)); run(a)

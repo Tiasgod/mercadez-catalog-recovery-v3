@@ -1,4 +1,4 @@
-name: Mercadez - Catalog Recovery V3
+name: Mercadez - Catalog Recovery V4
 on:
   workflow_dispatch:
     inputs:
@@ -17,11 +17,11 @@ on:
       requests:
         description: Páginas máximas por etapa no teste manual
         type: number
-        default: 40
+        default: 160
       audit_limit:
         description: Máximo de URLs na auditoria manual
         type: number
-        default: 100
+        default: 2000
   schedule:
     - cron: '17 15 * * *'
 permissions:
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
@@ -53,6 +53,22 @@ jobs:
       - name: Preparar navegador
         id: browser
         run: python -m playwright install --with-deps chromium
+      - name: Auditar URLs antes da recuperação
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        env:
+          AUDIT: ${{ github.event_name == 'schedule' && 2000 || inputs.audit_limit }}
+        run: |
+          python recovery.py --audit-only --audit-limit "$AUDIT" --minutes 50
+          mv report.json initial-audit-report.json
+      - name: Buscar alternativas de imagens no Nagumo
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.browser.outcome == 'success' }}
+        env:
+          REQUESTS: ${{ github.event_name == 'schedule' && 160 || inputs.requests }}
+        run: |
+          args=(--images-only --requests "$REQUESTS" --minutes 25 --enrich-seed 0)
+          if [ "$SEARCH" = true ]; then args+=(--search); fi
+          python quality.py "${args[@]}"
+          mv quality-report.json image-search-report.json
       - name: Auditar preços e enriquecer catálogo
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.browser.outcome == 'success' }}
         env:
@@ -76,17 +92,19 @@ jobs:
       - name: Validar URLs únicas e publicar imagens e GTIN
         if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         env:
-          AUDIT: ${{ github.event_name == 'schedule' && 1000 || inputs.audit_limit }}
+          AUDIT: ${{ github.event_name == 'schedule' && 2000 || inputs.audit_limit }}
         run: |
-          args=(--audit-limit "$AUDIT" --minutes 50)
+          args=(--repair-first --audit-limit "$AUDIT" --minutes 50)
           if [ "$APPLY" = true ]; then args+=(--apply); fi
           python recovery.py "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: catalog-recovery-v3-reports
+          name: catalog-recovery-v4-reports
           path: |
             report.json
+            initial-audit-report.json
+            image-search-report.json
             discovery-report.json
             quality-report.json
           if-no-files-found: warn

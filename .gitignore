@@ -8,3 +8,6 @@ discovery-report.json
 *.log
 .env.*
 !.env.example
+
+initial-audit-report.json
+image-search-report.json

@@ -255,8 +255,8 @@ def run(args):
             tasks=c.execute(text('''SELECT * FROM image_recovery_quality_queue WHERE next_at<=now()
               AND status<>'STALE' AND (status<>'CONFIRMED' OR kind='price')
               AND NOT EXISTS(SELECT 1 FROM image_recovery_quality_observations o WHERE o.kind=image_recovery_quality_queue.kind AND o.target=image_recovery_quality_queue.target AND o.kind='price' AND o.published_at IS NULL AND o.observed_at>now()-interval '24 hours' AND o.old_price IS NOT DISTINCT FROM image_recovery_quality_queue.old_price)
-              AND store IN :stores ORDER BY CASE WHEN kind='price' AND reason='sentinel' THEN 0 WHEN kind='price' THEN 1 WHEN reason='image' THEN 2 ELSE 3 END,
-              attempts,store,target LIMIT :n''').bindparams(bindparam('stores',expanding=True)),{'stores':list(stores),'n':args.requests}).mappings().all()
+              AND store IN :stores AND (NOT :images_only OR (kind='enrich' AND reason='image')) ORDER BY CASE WHEN kind='price' AND reason='sentinel' THEN 0 WHEN kind='price' THEN 1 WHEN reason='image' THEN 2 ELSE 3 END,
+              attempts,store,target LIMIT :n''').bindparams(bindparam('stores',expanding=True)),{'stores':list(stores),'n':args.requests,'images_only':args.images_only}).mappings().all()
         if blocked: stats['blocked']=True; return
         previous_pages={}
         for t in tasks:
@@ -298,7 +298,7 @@ def run(args):
                             if t['kind']=='price': c.execute(text("UPDATE image_recovery_price_audit SET status='UNCONFIRMED',checked_at=now() WHERE product_id=:pid AND suspected_price IS NOT DISTINCT FROM :old"),{'pid':t['product_id'],'old':t['old_price']})
                     continue
                 association='VERIFIED' if evidence else 'SESSION'
-                price=price_from_item(match); image=next((u for u in extract_images(match) if safe_url(u)),None); code=extract_barcode(match)
+                price=price_from_item(match); images=[u for u in extract_images(match) if safe_url(u)]; image=next(iter(images),None); code=extract_barcode(match)
                 # Price can only be repaired with explicit branch evidence or opt-in session + known SKU.
                 if t['kind']=='price' and (not price or (association=='SESSION' and (not args.allow_session or not t['sku']))):
                     with eng.begin() as c:
@@ -310,7 +310,11 @@ def run(args):
                     continue
                 params=dict(kind=t['kind'],target=t['target'],pid=t['product_id'],store=t['store'],sku=identity(match),name=t['name'],price=price,image=image,gtin=code,association=association,old=t['old_price'],updated=snapshot[1] if snapshot else None)
                 with eng.begin() as c:
-                    c.execute(text(OBSERVE),params); mark(c,t,'FOUND',days=1 if t['kind']=='price' else 30)
+                    c.execute(text(OBSERVE),params)
+                    if images and (t['sku'] or association=='VERIFIED'):
+                        c.execute(text('''INSERT INTO image_recovery_image_candidates(product_id,sku,name,store,url) VALUES(:pid,:sku,:name,:store,:url) ON CONFLICT(product_id,sku,url) DO UPDATE SET observed_at=now()'''),[dict(pid=t['product_id'],sku=identity(match),name=t['name'],store=t['store'],url=u) for u in images])
+                        stats['image_urls_found']+=len(images)
+                    mark(c,t,'FOUND',days=1 if t['kind']=='price' or t['reason']=='image' else 30)
                 stats['observations']+=1
             except AccessDenied:
                 with eng.begin() as c:
@@ -331,4 +335,4 @@ def run(args):
             print(json.dumps(stats,indent=2)); eng.dispose()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--apply',action='store_true'); p.add_argument('--search',action='store_true'); p.add_argument('--allow-session',action='store_true'); p.add_argument('--requests',type=int,default=80); p.add_argument('--minutes',type=int,default=25); p.add_argument('--enrich-seed',type=int,default=2000); p.add_argument('--stores',default='22,45,27,23,30,39,52,41,42,49,51,55,56,57,61'); a=p.parse_args(); a.requests=max(0,min(500,a.requests)); a.minutes=max(1,min(60,a.minutes)); a.enrich_seed=max(0,min(10000,a.enrich_seed)); run(a)
+    p=argparse.ArgumentParser(); p.add_argument('--apply',action='store_true'); p.add_argument('--images-only',action='store_true'); p.add_argument('--search',action='store_true'); p.add_argument('--allow-session',action='store_true'); p.add_argument('--requests',type=int,default=80); p.add_argument('--minutes',type=int,default=25); p.add_argument('--enrich-seed',type=int,default=2000); p.add_argument('--stores',default='22,45,27,23,30,39,52,41,42,49,51,55,56,57,61'); a=p.parse_args(); a.requests=max(0,min(500,a.requests)); a.minutes=max(1,min(60,a.minutes)); a.enrich_seed=max(0,min(10000,a.enrich_seed)); run(a)

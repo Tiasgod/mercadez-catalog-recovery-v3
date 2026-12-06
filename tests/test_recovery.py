@@ -20,3 +20,16 @@ def test_image():
     for status,content,ctype,expected in [(200,buf.getvalue(),'image/png','valid'),(200,b'<html>','image/png','invalid_content'),(404,b'','text/plain','missing'),(429,b'','text/plain','blocked'),(503,b'','text/plain','temporary')]:
         with httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(status,content=content,headers={'content-type':ctype}))) as c:
             assert check_image(c,URL)==expected
+
+def test_ordered_candidates():
+    from recovery import ordered_candidates
+    old=URL
+    valid=URL.replace('a.png','valid.png')
+    broken=URL.replace('a.png','broken.png')
+    new=URL.replace('a.png','new.png')
+    assert ordered_candidates([old,valid,broken,new,new,'https://evil.test/a.png'],old,{valid:'valid',broken:'missing'})==[valid,new]
+
+def test_audit_unseen_first():
+    from recovery import AUDIT
+    assert 'NULLS FIRST' in AUDIT
+    assert 'SELECT DISTINCT trim(imagem_url)' in AUDIT
