@@ -253,10 +253,68 @@ def run(args):
                         if conflicts: c.execute(text('INSERT INTO image_recovery_identity_conflicts(kind,value) VALUES(:k,:v) ON CONFLICT DO NOTHING'),conflicts)
                         if candidates:
                             for candidate in candidates:
-                                res=c.execute(text('''UPDATE produtos SET imagem_url=:new, imagens_urls=CASE WHEN json_typeof(imagens_urls)='array' THEN (jsonb_build_array(CAST(:new AS text)) || (imagens_urls::jsonb - CAST(:new AS text) - coalesce(CAST(:old AS text),'')))::json ELSE json_build_array(CAST(:new AS text)) END WHERE id=:pid AND imagem_url IS NOT DISTINCT FROM :old AND ativo IS TRUE AND origem='EXTERNO' AND nome_produto=:name RETURNING id'''),candidate)
+                                res = c.execute(
+                                    text("""
+                                        UPDATE produtos
+                                        SET
+                                            imagem_url = CAST(:new AS TEXT),
+
+                                            imagens_urls = CASE
+                                                WHEN json_typeof(imagens_urls) = 'array'
+                                                THEN (
+                                                    jsonb_build_array(
+                                                        CAST(:new AS TEXT)
+                                                    )
+                                                    ||
+                                                    (
+                                                        imagens_urls::jsonb
+                                                        - CAST(:new AS TEXT)
+                                                        - COALESCE(
+                                                            CAST(:old AS TEXT),
+                                                            ''
+                                                        )
+                                                    )
+                                                )::json
+
+                                                ELSE json_build_array(
+                                                    CAST(:new AS TEXT)
+                                                )
+                                            END
+
+                                        WHERE id = :pid
+
+                                        AND CAST(imagem_url AS TEXT)
+                                            IS NOT DISTINCT FROM
+                                            CAST(:old AS TEXT)
+
+                                        AND ativo IS TRUE
+                                        AND origem = 'EXTERNO'
+                                        AND nome_produto = :name
+
+                                        RETURNING id
+                                    """),
+                                    candidate
+                                )
+
                                 if res.first():
-                                    c.execute(text('INSERT INTO image_recovery_image_corrections(product_id,old_url,new_url) VALUES(:pid,:old,:new)'),candidate)
-                                    stats['images_updated']+=1
+                                    c.execute(
+                                        text("""
+                                            INSERT INTO
+                                                image_recovery_image_corrections (
+                                                    product_id,
+                                                    old_url,
+                                                    new_url
+                                                )
+                                            VALUES (
+                                                :pid,
+                                                :old,
+                                                :new
+                                            )
+                                        """),
+                                        candidate
+                                    )
+
+                                    stats['images_updated'] += 1
                         if barcodes:
                             for i in range(0,len(barcodes),2000):
                                 c.execute(text('''INSERT INTO image_recovery_barcodes(produto_id,gtin,source,sku) VALUES(:pid,:code,'nagumo',:sku) ON CONFLICT(produto_id) DO NOTHING'''),barcodes[i:i+2000])
